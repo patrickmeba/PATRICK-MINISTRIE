@@ -1228,7 +1228,331 @@ function inject(){
 new MutationObserver(inject).observe(st,{childList:true});
 })();
 </script>
+<!-- ===== MODULE COMPLET : éditeur large + accueil dans Paramètres + compte dans Paramètres ===== -->
+<style id="pm-edlarge-css">
+/* ---------- Boutons flottants ---------- */
+#fabs{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;gap:8px}
+#fabs button{font:700 13px system-ui,sans-serif;border:0;border-radius:999px;padding:11px 16px;background:var(--ac);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}
+#fabs button.g{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+#cv:not(.off)~#fabs{display:none}
+body.split #m{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+/* ---------- Thèmes : puces de filtre + étiquette ---------- */
+#thbar{display:none;gap:6px;overflow-x:auto;max-width:760px;margin:6px auto 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+body.split #thbar{max-width:none}
+.thc{flex:none;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font:600 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.thc.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.thtag{flex:none;font:600 10px system-ui,sans-serif;text-transform:none;letter-spacing:0;background:var(--ac);color:var(--bg);border-radius:20px;padding:2px 8px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh .bigbtn{width:auto;padding:0 12px;height:40px;font:600 13px system-ui,sans-serif;white-space:nowrap}
+/* ---------- Éditeur plein écran ---------- */
+#ed{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--tx);overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:var(--ff,Georgia,serif)}
+#ed .tb{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(12px,3vw,32px) 10px;background:var(--bg);border-bottom:1px solid var(--ln)}
+#ed .tb h2{flex:1;margin:0;font:700 17px system-ui,sans-serif;color:var(--ac);text-transform:uppercase;letter-spacing:.03em}
+#ed .btn{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;min-height:44px}
+#ed .btn.pri{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#ed .btn.dng{color:#c0392b}
+#ed .wrap{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 40px;display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:960px){#ed .wrap{grid-template-columns:340px minmax(0,1fr);align-items:start}#ed .meta{position:sticky;top:84px}}
+#ed label{display:block;font:700 12px system-ui,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+#ed .meta>div{margin-bottom:16px}
+#ed input,#ed textarea,#ed select{width:100%;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:16px;padding:11px 12px}
+#ed input:focus,#ed textarea:focus,#ed select:focus{outline:2px solid var(--ac)}
+#ed #edt{font-weight:700;font-size:18px;line-height:1.4;min-height:70px;resize:none}
+#ed .chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#ed .chs button{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font:600 12px system-ui,sans-serif;cursor:pointer}
+#ed .hint{font:13px/1.5 system-ui,sans-serif;color:var(--mu)}
+#ed h3{margin:0 0 10px;font:700 14px system-ui,sans-serif;color:var(--ac);text-transform:uppercase;letter-spacing:.03em}
+#ed .blk{background:var(--card);border:1px solid var(--ln);border-left:6px solid var(--bc,var(--mu));border-radius:12px;padding:10px 12px 12px;margin-bottom:14px}
+#ed .t-bib{--bc:#2f5fd0}#ed .t-v{--bc:#6aa0ee}#ed .t-ref{--bc:#8a2b1d}#ed .t-p{--bc:#7a6f61}#ed .t-rev{--bc:#aaa}
+#ed .bh{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+#ed .bh select{width:auto;padding:7px 10px;font:600 13px system-ui,sans-serif}
+#ed .bh .lbl{font:700 12px system-ui,sans-serif;color:var(--mu);text-transform:uppercase}
+#ed .bh .sp{flex:1}
+#ed .bh button{width:40px;height:40px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:9px;font:700 16px system-ui,sans-serif;cursor:pointer}
+#ed .blk textarea{resize:vertical;line-height:1.65;font-size:var(--fs,17px);overflow:hidden}
+#ed .t-p textarea{min-height:170px}#ed .t-v textarea{min-height:90px}
+#ed .t-bib textarea,#ed .t-ref textarea,#ed .t-rev textarea{min-height:48px;font-weight:700}
+#ed .empty{padding:24px;text-align:center;color:var(--mu);border:2px dashed var(--ln);border-radius:12px;font:14px system-ui,sans-serif}
+#ed .addbar{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px clamp(12px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln)}
+#ed .addbar b{font:700 12px system-ui,sans-serif;color:var(--mu);text-transform:uppercase}
+#ed .addbar button{border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px 14px;font:700 13px system-ui,sans-serif;cursor:pointer;min-height:44px}
+</style>
+
+<div id="fabs"><button data-fab="new" type="button">＋ Nouveau sujet</button><button data-fab="edit" type="button" class="g">✎ Éditer</button></div>
+<div id="thbar"></div>
+
+<script id="pm-edlarge-js">
+(()=>{
+if(window.__pmEdLarge){return}window.__pmEdLarge=1;
+/* supprime d'éventuels doublons laissés par d'anciens collages */
+['fabs','thbar'].forEach(id=>{const L=document.querySelectorAll('#'+id);for(let i=0;i<L.length-1;i++)L[i].remove()});
+document.querySelectorAll('#pm-edlarge-js ~ #pm-edlarge-js').forEach(x=>x.remove());
+const $=id=>document.getElementById(id),M=$('m');
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const safe=(f)=>(...a)=>{try{return f(...a)}catch(err){alert('Erreur de l’éditeur : '+err.message);console.error(err)}};
+const TYPES={
+ bib:['Référence biblique','Ex. Jean 3:16-18'],
+ v:['Texte du verset','Écrivez le texte du verset…'],
+ ref:['Source / prédication','Ex. 62-0531 Le conflit entre Dieu et Satan'],
+ p:['Développement','Écrivez le développement…'],
+ rev:['Signature','Rev. William Marrion Branham']};
+let st=null,ov=null,list=null,dirty=false,thF='';
+
+/* ---------- Thèmes (stockés dans U.tm, synchronisés avec le reste) ---------- */
+const themes=()=>{const s=new Set();Object.values(U.tm||{}).forEach(t=>t&&s.add(t));return [...s].sort((a,b)=>col.compare(a,b))};
+const nTh=t=>Object.values(U.tm||{}).filter(x=>x===t).length;
+
+/* ---------- Chargement d'un sujet dans l'éditeur ---------- */
+function load(k){
+ if(!k)return{k:null,title:'',theme:'',items:[]};
+ const s=sub(k);
+ return{k,title:s.t,theme:(U.tm||{})[k]||'',
+  items:s.items.map(x=>({kind:x.k,text:txt(x.h),oh:x.h,pk:x.pk,free:x.u!=null}))};
+}
+function open(k,addKind){
+ st=load(k);dirty=false;build();
+ if(addKind)add([addKind]);else if(!k)setTimeout(()=>{const t=$('edt');if(t)t.focus()},60);
+}
+const fit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
+
+function build(){
+ if(ov)ov.remove();
+ ov=E('div');ov.id='ed';
+ const tb=E('div','tb'),bc=E('button','btn','Annuler'),bs=E('button','btn pri','Enregistrer');
+ bc.type=bs.type='button';bc.onclick=close;bs.onclick=commit;
+ tb.append(E('h2',null,st.k?'Modifier le sujet':'Nouveau sujet'),bc,bs);
+ const wrap=E('div','wrap'),meta=E('div','meta');
+
+ /* Thème */
+ const d1=E('div');d1.append(E('label',null,'Thème'));
+ const ti=E('input');ti.setAttribute('list','edth');ti.placeholder='Choisir ou écrire un nouveau thème';ti.value=st.theme;
+ ti.oninput=()=>{st.theme=ti.value;dirty=true};
+ const dl=E('datalist');dl.id='edth';themes().forEach(t=>{const o=E('option');o.value=t;dl.append(o)});
+ d1.append(ti,dl);
+ if(themes().length){const c=E('div','chs');
+  themes().forEach(t=>{const b=E('button',null,t);b.type='button';b.onclick=()=>{ti.value=t;st.theme=t;dirty=true};c.append(b)});d1.append(c)}
+ /* Titre du sujet */
+ const d2=E('div');d2.append(E('label',null,'Titre du sujet'));
+ const tt=E('textarea');tt.id='edt';tt.rows=2;tt.placeholder='Ex. LA RECONNAISSANCE D’UN PEUPLE RACHETÉ';tt.value=st.title;
+ tt.oninput=()=>{st.title=tt.value;dirty=true;fit(tt)};d2.append(tt);
+ meta.append(d1,d2);
+ /* Aide + suppression */
+ const d3=E('div');
+ d3.append(E('p','hint',st.k&&st.k[0]!=='c'
+  ?'Sujet d’origine : vous pouvez modifier le titre et les textes existants, puis ajouter de nouveaux blocs à la suite.'
+  :'Ajoutez les blocs avec les boutons en bas : verset, développement, citation… Ctrl + Entrée pour enregistrer.'));
+ if(st.k&&st.k[0]==='c'){const del=E('button','btn dng','Supprimer ce sujet');del.type='button';del.style.marginTop='10px';
+  del.onclick=()=>{const k=st.k;dirty=false;close();act('ds',k)};d3.append(del)}
+ meta.append(d3);
+
+ /* Contenu */
+ const right=E('div');right.append(E('h3',null,'Contenu : versets · références · développement'));
+ list=E('div');right.append(list);
+ wrap.append(meta,right);
+
+ /* Barre d'ajout direct */
+ const ab=E('div','addbar');ab.append(E('b',null,'Ajouter :'));
+ [['＋ Verset (réf. + texte)',['bib','v']],['＋ Développement',['p']],
+  ['＋ Citation (source + texte + signature)',['ref','p','rev']],['＋ Référence seule',['bib']],['＋ Source seule',['ref']]
+ ].forEach(([t,k])=>{const b=E('button',null,t);b.type='button';b.onclick=()=>add(k);ab.append(b)});
+
+ ov.append(tb,wrap,ab);document.body.append(ov);
+ draw();fit(tt);
+}
+
+function draw(){
+ list.innerHTML='';
+ st.items.forEach((it,i)=>list.append(block(it,i)));
+ if(!st.items.length)list.append(E('div','empty','Aucun contenu pour l’instant. Utilisez les boutons « Ajouter » en bas de l’écran.'));
+}
+function block(it,i){
+ const b=E('div','blk t-'+it.kind),hd=E('div','bh');
+ if(it.free){
+  const s=E('select');Object.keys(TYPES).forEach(k=>{const o=E('option',null,TYPES[k][0]);o.value=k;if(k===it.kind)o.selected=true;s.append(o)});
+  s.onchange=()=>{it.kind=s.value;dirty=true;draw()};hd.append(s);
+ }else hd.append(E('span','lbl',(TYPES[it.kind]||['Paragraphe'])[0]+' · original'));
+ hd.append(E('span','sp'));
+ if(it.free){
+  const mv=d=>{const j=i+d;if(j<0||j>=st.items.length||!st.items[j].free)return;[st.items[i],st.items[j]]=[st.items[j],st.items[i]];dirty=true;draw()};
+  const mk=(t,f,ti)=>{const x=E('button',null,t);x.type='button';x.title=ti;x.onclick=f;hd.append(x)};
+  mk('↑',()=>mv(-1),'Monter');mk('↓',()=>mv(1),'Descendre');
+  mk('✕',()=>{st.items.splice(i,1);dirty=true;draw()},'Supprimer ce bloc');
+ }
+ const ta=E('textarea');ta.value=it.text;ta.placeholder=(TYPES[it.kind]||TYPES.p)[1];
+ ta.oninput=()=>{it.text=ta.value;dirty=true;fit(ta)};
+ b.append(hd,ta);requestAnimationFrame(()=>fit(ta));return b;
+}
+function add(kinds){
+ const s=st.items.length;
+ kinds.forEach(k=>st.items.push({kind:k,text:k==='rev'?'Rev. William Marrion Branham':'',free:true}));
+ dirty=true;draw();
+ const el=list.children[s];
+ if(el){el.scrollIntoView({block:'center',behavior:'smooth'});const t=el.querySelector('textarea');if(t)t.focus()}
+}
+
+/* ---------- Enregistrement ---------- */
+function commit(){
+ const title=st.title.trim();
+ if(!title){alert('Le titre du sujet est obligatoire.');$('edt').focus();return}
+ U.tm=U.tm||{};
+ const items=st.items.filter(x=>!x.free||x.text.trim());
+ const mk=x=>({k:x.kind,h:(x.oh!==undefined&&txt(x.oh)===x.text)?x.oh:h2(x.text)});
+ let key=st.k;
+ if(!key){const id=U.n++;U.c.push({id,t:title,i:items.map(mk)});key='c'+id}
+ else if(key[0]==='c'){const c=U.c.find(c=>'c'+c.id===key);c.t=title;c.i=items.map(mk)}
+ else{
+  if(title!==S[+key].t)U.e[key]=title;else delete U.e[key];
+  items.filter(x=>!x.free).forEach(x=>{if(txt(x.oh)!==x.text)U.p[x.pk]=h2(x.text)});
+  U.a[key]=items.filter(x=>x.free).map(mk);
+ }
+ const th=st.theme.trim();
+ if(th)U.tm[key]=th;else delete U.tm[key];
+ dirty=false;ov.remove();ov=null;thF='';
+ OP.clear();OP.add(key);q.value='';chg();
+ setTimeout(()=>{const h=M.querySelector('.s[data-k="'+key+'"]>.h');if(h)h.click()},60);
+}
+function close(){
+ if(dirty&&!confirm('Abandonner les modifications ?'))return;
+ if(ov){ov.remove();ov=null}
+}
+document.addEventListener('keydown',e=>{
+ if(!ov)return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();commit()}
+ else if(e.key==='Escape'&&!document.querySelector('dialog[open]'))close();
+});
+
+/* ---------- Boutons d'accès ---------- */
+const curKey=()=>{const c=M.querySelector('.s.sel')||M.querySelector('.s.o');return c?c.dataset.k:null};
+document.addEventListener('click',safe(e=>{
+ const f=e.target.closest&&e.target.closest('[data-fab]');
+ if(!f)return;
+ e.preventDefault();e.stopPropagation();
+ if(f.dataset.fab==='new')open(null);
+ else{const k=curKey();if(k)open(k);else alert('Ouvrez d’abord un sujet dans la liste.')}
+}),true);
+new MutationObserver(()=>{
+ M.querySelectorAll('.dh').forEach(d=>{
+  if(d.querySelector('.bigbtn'))return;
+  const k=d.closest('.s').dataset.k;
+  const b=E('button','bigbtn','✎ Éditer'),a=E('button','bigbtn','＋ Ajouter');
+  b.type=a.type='button';b.onclick=safe(()=>open(k));a.onclick=safe(()=>open(k,'p'));d.append(b,a);
+ });
+}).observe(M,{childList:true,subtree:true});
+
+/* ---------- Affichage : étiquettes + filtre par thème ---------- */
+function paintThemes(){
+ const bar=$('thbar'),L=themes();bar.innerHTML='';
+ if(!L.length){bar.style.display='none';return}
+ bar.style.display='flex';
+ const mkc=(t,v)=>{const b=E('button','thc'+(thF===v?' on':''),t);b.type='button';b.onclick=()=>{thF=v;render()};bar.append(b)};
+ mkc('Tous','');L.forEach(t=>mkc(t+' ('+nTh(t)+')',t));
+}
+function decorate(){
+ const tm=U.tm||{};
+ if(thF&&!themes().includes(thF))thF='';
+ paintThemes();
+ const L=[...M.querySelectorAll(':scope>.s[data-k]')];
+ L.forEach(c=>{
+  const k=c.dataset.k,t=tm[k]||'',h=c.querySelector(':scope>.h');if(!h)return;
+  let tag=h.querySelector('.thtag');
+  if(t){if(!tag){tag=E('span','thtag');h.insertBefore(tag,h.querySelector('.c')||null)}tag.textContent=t}
+  else if(tag)tag.remove();
+  c.style.display=(thF&&t!==thF)?'none':'';
+ });
+ const sel=M.querySelector('.s.sel');
+ if(thF&&sel&&sel.style.display==='none'){
+  const f=L.find(c=>c.style.display!=='none');
+  if(f)f.querySelector(':scope>.h').click();
+ }
+}
+const hdr=document.querySelector('header'),tb=$('thbar');
+if(hdr&&tb&&tb.parentElement!==hdr)hdr.append(tb);
+const R2=window.render;
+window.render=function(){R2.apply(this,arguments);decorate()};
+decorate();
+})();
+</script>
+
+<script id="pm-accueil-params">
+(()=>{
+if(window.__pmAccueil)return;window.__pmAccueil=1;
+const cv=document.getElementById('cv'),av=document.getElementById('av'),gear=document.getElementById('gear');
+if(!cv)return;
+
+/* 1. Fenêtre d'accueil cachée au démarrage */
+const hide=()=>{cv.classList.add('off');document.body.style.overflow=''};
+hide();
+
+/* 2. Un vrai clic sur la photo ronde ouvre les Paramètres (et plus l'accueil).
+      Le bouton « Photo et style de l'accueil » des Paramètres utilise un clic
+      programmatique : il continue donc d'ouvrir la fenêtre d'accueil. */
+av.addEventListener('click',e=>{
+  if(e.isTrusted){e.stopImmediatePropagation();e.preventDefault();gear.click()}
+},true);
+
+/* 3. Le gros bouton devient « Terminer » et ramène à l'application */
+const lab=()=>{const g=cv.querySelector('#go');if(g&&g.textContent!=='✓ Terminer'){g.textContent='✓ Terminer'}};
+new MutationObserver(lab).observe(cv,{childList:true});
+lab();
+
+/* 4. Pendant qu'elle est ouverte, la barre « Synchroniser / 🔒 » ne la gêne pas */
+const fb=document.getElementById('fbbar');
+if(fb)new MutationObserver(()=>{}).observe(cv,{attributes:true});
+})();
+</script>
+
+<style id="pm-compte-css">
+#fbbar{display:none!important}
+#st .cpt{margin:18px 0 0;padding-top:4px;border-top:1px solid var(--ln)}
+#st .cpt h4{margin:14px 0 6px;font:700 13px system-ui,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+#st .cpt .stt{margin:0 0 10px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);font:14px/1.4 system-ui,sans-serif;color:var(--tx)}
+#st .cpt .ac{margin-top:0}
+#st .cpt button.dng{color:#c0392b}
+</style>
+<script id="pm-compte-js">
+(()=>{
+if(window.__pmCompte)return;window.__pmCompte=1;
+const $=id=>document.getElementById(id),st=$('st');
+if(!st)return;
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const fbst=$('fbst'),fbbtn=$('fbbtn'),lockbtn=$('lockbtn');
+
+function inject(){
+ if(st.querySelector('.cpt'))return;
+ const box=E('div','cpt');
+ box.append(E('h4',null,'Compte, synchronisation et sécurité'));
+
+ /* État de la synchronisation (copie en direct de l'ancienne barre) */
+ const stt=E('p','stt'),sync=E('button',null);sync.type='button';
+ const refresh=()=>{stt.textContent=(fbst&&fbst.textContent)||'Notes sur cet appareil';sync.textContent=(fbbtn&&fbbtn.textContent)||'Synchroniser avec Google'};
+ refresh();
+ const ob=new MutationObserver(refresh);
+ [fbst,fbbtn].forEach(n=>n&&ob.observe(n,{childList:true,characterData:true,subtree:true}));
+ const a1=E('div','ac');
+ sync.onclick=()=>{if(fbbtn)fbbtn.click()};
+ a1.append(sync);
+ box.append(stt,a1);
+
+ /* Sécurité */
+ const a2=E('div','ac'),lk=E('button',null,'🔒 Verrouiller maintenant'),pw=E('button',null,'Changer le mot de passe');
+ lk.type=pw.type='button';
+ lk.onclick=()=>{st.close();if(lockbtn)lockbtn.click()};
+ pw.onclick=()=>{
+  if(!confirm('Changer le mot de passe ?\nL’application va se verrouiller et vous demandera d’en créer un nouveau.'))return;
+  try{localStorage.removeItem('pw_hash');localStorage.removeItem('pw_salt')}catch(e){}
+  st.close();if(lockbtn)lockbtn.click();
+ };
+ a2.append(lk,pw);box.append(a2);
+
+ /* Placement : avant le groupe de boutons final (Fermer…) */
+ const last=st.querySelector(':scope>.ac');
+ if(last)last.before(box);else st.append(box);
+}
+new MutationObserver(inject).observe(st,{childList:true});
+})();
+</script>
 <!-- ===== FIN MODULE COMPLET ===== -->
+
+  <!-- ===== FIN MODULE COMPLET ===== -->
 
   <!-- ===== FIN ===== -->
 
