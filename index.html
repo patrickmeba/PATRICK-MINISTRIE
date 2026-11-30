@@ -1504,4 +1504,26 @@ if(fb)new MutationObserver(()=>{}).observe(cv,{attributes:true});
 
   <!-- ===== FIN ===== -->
 
+<script>
+(()=>{
+const M=document.getElementById('m');
+const cur=()=>{const c=M.querySelector('.s.sel')||M.querySelector('.s.o');return c?c.dataset.k:null};
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),bad=[];
+while(w.nextNode()){if(/après le bloc/.test(w.currentNode.nodeValue))bad.push(w.currentNode)}
+bad.forEach(n=>n.remove());
+const f=document.getElementById('fabs');if(f)f.style.zIndex=2000;
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('#fabs button');if(!b)return;
+ const nw=/nouveau/i.test(b.textContent);
+ setTimeout(()=>{
+  if(document.getElementById('ed')||document.querySelector('dialog[open]'))return;
+  try{
+   if(nw){act('ns')}
+   else{const k=cur();if(!k){alert('Ouvrez d’abord un sujet dans la liste.');return}
+    const bb=M.querySelector('.s.sel .dh .bigbtn');if(bb)bb.click();else act('rt',k)}
+  }catch(x){alert('Erreur : '+x.message)}
+ },150);
+},true);
+})();
+</script>
 </body></html>
