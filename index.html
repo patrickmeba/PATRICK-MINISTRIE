@@ -1526,4 +1526,21 @@ document.addEventListener('click',e=>{
 },true);
 })();
 </script>
-</body></html>
+<style>#fabs{display:none!important}</style>
+<script>
+(()=>{
+const st=document.getElementById('st');if(!st)return;
+function add(){
+ if(st.querySelector('.pm-ed'))return;
+ const box=document.createElement('div');box.className='pm-ed ac';
+ const mk=(t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;
+  b.onclick=()=>{st.close();setTimeout(()=>{const f=document.querySelectorAll('#fabs button')[i];if(f)f.click()},60)};box.append(b)};
+ mk('＋ Nouveau sujet',0);mk('✎ Éditer le sujet affiché',1);
+ const h=st.querySelector('h3');
+ if(h)h.after(box);else st.prepend(box);
+}
+new MutationObserver(add).observe(st,{childList:true});
+})();
+</script>
+</body>
+</html>
