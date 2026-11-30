@@ -1500,58 +1500,6 @@ if(fb)new MutationObserver(()=>{}).observe(cv,{attributes:true});
 })();
 </script>
 
-<style id="pm-compte-css">
-#fbbar{display:none!important}
-#st .cpt{margin:18px 0 0;padding-top:4px;border-top:1px solid var(--ln)}
-#st .cpt h4{margin:14px 0 6px;font:700 13px system-ui,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
-#st .cpt .stt{margin:0 0 10px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);font:14px/1.4 system-ui,sans-serif;color:var(--tx)}
-#st .cpt .ac{margin-top:0}
-#st .cpt button.dng{color:#c0392b}
-</style>
-<script id="pm-compte-js">
-(()=>{
-if(window.__pmCompte)return;window.__pmCompte=1;
-const $=id=>document.getElementById(id),st=$('st');
-if(!st)return;
-const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const fbst=$('fbst'),fbbtn=$('fbbtn'),lockbtn=$('lockbtn');
-
-function inject(){
- if(st.querySelector('.cpt'))return;
- const box=E('div','cpt');
- box.append(E('h4',null,'Compte, synchronisation et sécurité'));
-
- /* État de la synchronisation (copie en direct de l'ancienne barre) */
- const stt=E('p','stt'),sync=E('button',null);sync.type='button';
- const refresh=()=>{stt.textContent=(fbst&&fbst.textContent)||'Notes sur cet appareil';sync.textContent=(fbbtn&&fbbtn.textContent)||'Synchroniser avec Google'};
- refresh();
- const ob=new MutationObserver(refresh);
- [fbst,fbbtn].forEach(n=>n&&ob.observe(n,{childList:true,characterData:true,subtree:true}));
- const a1=E('div','ac');
- sync.onclick=()=>{if(fbbtn)fbbtn.click()};
- a1.append(sync);
- box.append(stt,a1);
-
- /* Sécurité */
- const a2=E('div','ac'),lk=E('button',null,'🔒 Verrouiller maintenant'),pw=E('button',null,'Changer le mot de passe');
- lk.type=pw.type='button';
- lk.onclick=()=>{st.close();if(lockbtn)lockbtn.click()};
- pw.onclick=()=>{
-  if(!confirm('Changer le mot de passe ?\nL’application va se verrouiller et vous demandera d’en créer un nouveau.'))return;
-  try{localStorage.removeItem('pw_hash');localStorage.removeItem('pw_salt')}catch(e){}
-  st.close();if(lockbtn)lockbtn.click();
- };
- a2.append(lk,pw);box.append(a2);
-
- /* Placement : avant le groupe de boutons final (Fermer…) */
- const last=st.querySelector(':scope>.ac');
- if(last)last.before(box);else st.append(box);
-}
-new MutationObserver(inject).observe(st,{childList:true});
-})();
-</script>
-<!-- ===== FIN MODULE COMPLET ===== -->
-
   <!-- ===== FIN MODULE COMPLET ===== -->
 
   <!-- ===== FIN ===== -->
