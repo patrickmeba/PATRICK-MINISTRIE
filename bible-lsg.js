@@ -114,5 +114,29 @@ if(st){
   const h=st.querySelector('h3');if(h)h.after(box);else st.prepend(box)};
  new MutationObserver(add).observe(st,{childList:true});
 }
+/* --- Remplissage automatique du verset dans l'éditeur --- */
+let tmr;
+async function autoFill(ta){
+ const blk=ta.closest('.blk');
+ if(!blk||!blk.classList.contains('t-bib')||!blk.querySelector('select'))return;
+ const nx=blk.nextElementSibling;if(!nx||!nx.classList.contains('t-v'))return;
+ const vt=nx.querySelector('textarea');if(!vt)return;
+ const p=parse(ta.value);if(!p||!p.v1)return;
+ const cur=vt.value.trim();if(cur&&!/^\d+\s/.test(cur))return;
+ const was=ta.value;
+ try{
+  const L=await chapter(p.b,p.c);
+  const S=L.filter(x=>x[0]>=p.v1&&x[0]<=p.v2);
+  if(!S.length)throw 0;
+  if(!document.contains(vt)||ta.value!==was)return;
+  vt.value=S.map(x=>x[0]+' '+x[1]).join('\n');
+  vt.dispatchEvent(new Event('input',{bubbles:true}));
+ }catch(e){if(document.contains(vt)&&!vt.value.trim())vt.placeholder='Verset introuvable : vérifiez la référence (ex. Jean 3:16) ou la connexion internet'}
+}
+document.addEventListener('input',e=>{
+ const ta=e.target;
+ if(!ta||ta.tagName!=='TEXTAREA'||!ta.closest||!ta.closest('#ed .t-bib'))return;
+ clearTimeout(tmr);tmr=setTimeout(()=>autoFill(ta),700);
+});
 window.pmBibleOpen=open;
 })();
